@@ -1,0 +1,267 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organizacion {
+  id             String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre         String         @db.VarChar(255)
+  slug           String         @unique @db.VarChar(100)
+  email          String?        @unique @db.VarChar(255)
+  activo         Boolean        @default(true)
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @default(now()) @updatedAt
+  clientes       Cliente[]
+  equipos        Equipo[]
+  proyectos      Proyecto[]
+  registro_horas RegistroHora[]
+  tareas         Tarea[]
+  usuarios       Usuario[]
+
+  @@map("organizaciones")
+}
+
+model Equipo {
+  id              String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre          String       @db.VarChar(255)
+  descripcion     String?
+  lider_id        String?      @db.Uuid
+  manager_id      String?      @db.Uuid
+  organizacion_id String       @db.Uuid
+  activo          Boolean      @default(true)
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @default(now()) @updatedAt
+  lider           Usuario?     @relation("EquipoLider", fields: [lider_id], references: [id])
+  manager         Usuario?     @relation("EquipoManager", fields: [manager_id], references: [id])
+  organizacion    Organizacion @relation(fields: [organizacion_id], references: [id])
+  proyectos       Proyecto[]
+  tareas          Tarea[]
+  usuarios        Usuario[]
+
+  @@map("equipos")
+}
+
+model Usuario {
+  id                  String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre              String            @db.VarChar(100)
+  apellido            String            @db.VarChar(100)
+  email               String            @unique @db.VarChar(255)
+  username            String?           @unique @db.VarChar(50)
+  password_hash       String            @db.VarChar(255)
+  rol                 String            @db.VarChar(20)
+  tipo                String?           @db.VarChar(10)
+  posicion            String?           @db.VarChar(255)
+  salario             Decimal?          @db.Decimal(12, 2)
+  valor_hora          Decimal?          @db.Decimal(10, 2)
+  horas_semanales     Int?              @default(40)
+  dias_laborables     String[]
+  equipo_id           String?           @db.Uuid
+  organizacion_id     String            @db.Uuid
+  activo              Boolean           @default(true)
+  email_verificado    Boolean           @default(false)
+  two_factor_auth     Boolean           @default(false)
+  created_at          DateTime          @default(now())
+  updated_at          DateTime          @default(now()) @updatedAt
+  ultimo_login        DateTime?
+  invitation_expires  DateTime?
+  invitation_token    String?           @unique @db.VarChar(255)
+  invited_by          String?           @db.Uuid
+  // Personal information fields
+  telefono            String?           @db.VarChar(20)
+  fecha_nacimiento    DateTime?
+  fecha_ingreso       DateTime?
+  direccion           String?           @db.VarChar(500)
+  ciudad              String?           @db.VarChar(100)
+  pais                String?           @db.VarChar(100)
+  nacionalidad        String?           @db.VarChar(100)
+  contacto_emergencia String?           @db.VarChar(255)
+  equipos_liderados   Equipo[]          @relation("EquipoLider")
+  equipos_manejados   Equipo[]          @relation("EquipoManager")
+  proyectos_miembros  ProyectoMiembro[]
+  registro_horas      RegistroHora[]
+  tareas              Tarea[]
+  equipo              Equipo?           @relation(fields: [equipo_id], references: [id])
+  organizacion        Organizacion      @relation(fields: [organizacion_id], references: [id])
+
+  @@map("usuarios")
+}
+
+model Cliente {
+  id                String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre            String       @db.VarChar(255)
+  slug              String       @unique @db.VarChar(100)
+  razon_social      String?      @db.VarChar(255)
+  rut               String?      @db.VarChar(20)
+  descripcion       String?
+  organizacion_id   String       @db.Uuid
+  activo            Boolean      @default(true)
+  created_at        DateTime     @default(now())
+  updated_at        DateTime     @default(now()) @updatedAt
+  address           String?
+  client_commitment String?
+  client_type       String?      @default("Recurrente") @db.VarChar(50)
+  contract_end_date DateTime?
+  contract_type     String?      @db.VarChar(50)
+  currency          String?      @default("CLP") @db.VarChar(10)
+  email             String?      @db.VarChar(255)
+  hourly_rate       Decimal?     @db.Decimal(10, 2)
+  industry          String?      @db.VarChar(100)
+  logo_url          String?      @db.VarChar(500)
+  phone             String?      @db.VarChar(50)
+  website           String?      @db.VarChar(500)
+  empresa_id        String?      @db.Uuid
+  posicion          String?      @db.VarChar(100)
+  first_name        String?      @db.VarChar(100)
+  last_name         String?      @db.VarChar(100)
+  empresa           Cliente?     @relation("PersonaEmpresa", fields: [empresa_id], references: [id])
+  personas          Cliente[]    @relation("PersonaEmpresa")
+  organizacion      Organizacion @relation(fields: [organizacion_id], references: [id])
+  proyectos         Proyecto[]
+
+  @@map("clientes")
+}
+
+model Proyecto {
+  id                       String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre                   String            @db.VarChar(255)
+  slug                     String            @unique @db.VarChar(100)
+  descripcion              String?
+  estado                   String            @db.VarChar(20)
+  tipo                     String            @db.VarChar(20)
+  costo                    Decimal?          @default(0) @db.Decimal(12, 2)
+  valor_proyecto           Decimal?          @default(0) @db.Decimal(12, 2)
+  moneda                   String?           @default("CLP") @db.VarChar(5)
+  horas_estimadas          Int?              @default(0)
+  horas_mensuales          Int?              @default(0)
+  cliente_id               String            @db.Uuid
+  equipo_id                String?           @db.Uuid
+  organizacion_id          String            @db.Uuid
+  envio_reporte_automatico Boolean           @default(false)
+  dia_envio_reporte        Int?              @default(5)
+  // New fields from project form
+  fecha_inicio             DateTime?
+  valor_hora               Decimal?          @db.Decimal(10, 2)
+  compromiso_cliente       String?
+  contrato_indefinido      Boolean?          @default(false)
+  fecha_fin_contrato       DateTime?
+  created_at               DateTime          @default(now())
+  updated_at               DateTime          @default(now()) @updatedAt
+  miembros                 ProyectoMiembro[]
+  cliente                  Cliente           @relation(fields: [cliente_id], references: [id])
+  equipo                   Equipo?           @relation(fields: [equipo_id], references: [id])
+  organizacion             Organizacion      @relation(fields: [organizacion_id], references: [id])
+  registro_horas           RegistroHora[]
+  tareas                   Tarea[]
+
+  @@map("proyectos")
+}
+
+model Tarea {
+  id                String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nombre            String         @db.VarChar(255)
+  descripcion       String?
+  estado            String         @db.VarChar(20)
+  prioridad         Int?           @default(1)
+  horas_estimadas   Int?           @default(0)
+  costo             Decimal?       @default(0) @db.Decimal(12, 2)
+  facturable        Boolean        @default(true)
+  proyecto_id       String         @db.Uuid
+  propietario_id    String         @db.Uuid
+  equipo_id         String?        @db.Uuid
+  organizacion_id   String         @db.Uuid
+  fecha_inicio      DateTime?      @db.Date
+  fecha_vencimiento DateTime?      @db.Date
+  eliminado         Boolean        @default(false)
+  fecha_eliminacion DateTime?
+  created_at        DateTime       @default(now())
+  updated_at        DateTime       @default(now()) @updatedAt
+  actividad_tipo    String?        @db.VarChar(50)
+  registro_horas    RegistroHora[]
+  equipo            Equipo?        @relation(fields: [equipo_id], references: [id])
+  organizacion      Organizacion   @relation(fields: [organizacion_id], references: [id])
+  propietario       Usuario        @relation(fields: [propietario_id], references: [id])
+  proyecto          Proyecto       @relation(fields: [proyecto_id], references: [id])
+
+  @@map("tareas")
+}
+
+model RegistroHora {
+  id                String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  duracion          Int
+  fecha             DateTime     @db.Date
+  descripcion       String?
+  usuario_id        String       @db.Uuid
+  tarea_id          String       @db.Uuid
+  proyecto_id       String       @db.Uuid
+  organizacion_id   String       @db.Uuid
+  eliminado         Boolean      @default(false)
+  fecha_eliminacion DateTime?
+  created_at        DateTime     @default(now())
+  updated_at        DateTime     @default(now()) @updatedAt
+  organizacion      Organizacion @relation(fields: [organizacion_id], references: [id])
+  proyecto          Proyecto     @relation(fields: [proyecto_id], references: [id])
+  tarea             Tarea        @relation(fields: [tarea_id], references: [id])
+  usuario           Usuario      @relation(fields: [usuario_id], references: [id])
+
+  @@map("registro_horas")
+}
+
+model ProyectoMiembro {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  proyecto_id  String   @db.Uuid
+  usuario_id   String   @db.Uuid
+  rol_proyecto String?  @db.VarChar(50)
+  created_at   DateTime @default(now())
+  proyecto     Proyecto @relation(fields: [proyecto_id], references: [id], onDelete: Cascade)
+  usuario      Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@unique([proyecto_id, usuario_id])
+  @@map("proyecto_miembros")
+}
+
+model PasswordResetToken {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  token      String   @unique
+  email      String   @db.VarChar(255)
+  expires    DateTime
+  used       Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  @@map("password_reset_tokens")
+}
+
+enum Rol {
+  ADMIN
+  LEADER
+  MEMBER
+}
+
+enum Tipo {
+  ORG
+  ENTERPRISE
+}
+
+enum EstadoProyecto {
+  active
+  done
+  paused
+  cancelled
+}
+
+enum TipoProyecto {
+  recurrent
+  fixed
+  maintenance
+}
+
+enum EstadoTarea {
+  active
+  completed
+  paused
+  cancelled
+}

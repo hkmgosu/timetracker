@@ -1,0 +1,26 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm install
+        - npx prisma generate
+        - '# Ejecutar migraciones si DATABASE_URL existe'
+        - |
+          if [ -n "$DATABASE_URL" ]; then
+            echo "Database URL configurada, ejecutando migraciones..."
+            npx prisma migrate deploy
+          else
+            echo "No hay DATABASE_URL, saltando migraciones"
+          fi
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*

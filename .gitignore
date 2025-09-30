@@ -1,0 +1,129 @@
+node_modules
+
+# Next.js build output
+.next
+out
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Env files
+.env*
+
+# Misc
+*.local
+
+# Optional: lock files
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Database dumps and migration data
+*.dump
+*.sql.backup
+*.sql
+dump.zip
+mongo-dump/
+docs/dump.zip
+
+# Docker backups and data
+*.tar
+timetracker-postgres-backup.tar
+backup.sql
+
+# Docker data volumes
+docker-data/
+postgres-data/
+mongo-data/
+
+# Documentation artifacts - keep only source files
+docs/*.pdf
+docs/*.jpg
+docs/*.xlsx
+docs/*.xls
+
+# Test scripts
+scripts/test-*.js
+scripts/generate-hash.js
+
+# Keep important SQL files
+!scripts/schema-and-test-data.sql
+!scripts/update-roles.sql
+!scripts/update-passwords.sql
+!scripts/update-passwords-new.sql
+
+# Test results and temporary files - ignore these
+*-visual-test.png
+*-test-error.png
+*-login-stuck.png
+*-demo-success.png
+*-state.png
+failed-login-state.png
+redirect-state.png
+session-*.png
+working-*.png
+admin-dashboard-visual-test.png
+
+# Temporary demo and test files - ignore these
+cookie-injection-demo.js
+session-injection-*.js
+session-fix-*.js
+simple-visual-demo.js
+standalone-admin-demo.js
+test-nextauth-login.js
+simple-admin-test.js
+final-admin-demo.js
+working-admin-demo.js
+working-admin-test.js
+admin-kpi-visual-test.js
+
+# Keep important QA testing files for team
+!tests/
+!playwright.config.ts
+!jest.config.js
+!jest.setup.js
+!simple-admin-login-test.spec.ts
+!manual-login-test.js
+!test-password-hash.js
+
+# Ignore temporary playwright configs
+demo.config.ts
+simple-playwright*.config.ts
+
+/lib/generated/prisma
+tsconfig.tsbuildinfo
+*.txt
+test-session.txt
+
+# Ignorar resultados de pruebas automáticas
+test-results/
+test-results/**
+
+# Ignorar capturas e imágenes
+*.png
+*.jpg
+*.jpeg
+*.webm
+
+# Ignorar HTML usado solo para pruebas manuales
+*.html
+
+# Ignorar documentación auxiliar (no la del repo principal si quieres mantener README)
+*.md
+!README.md
+!tests/e2e/README.md
+
+# Mantener los tests (scripts .js y .ts de pruebas)
+!test-*.js
+!tests/**
